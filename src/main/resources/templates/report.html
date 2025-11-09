@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Report</title>
+  <link href="/css/bootstrap.min.css" rel="stylesheet"/>
+</head>
+<body>
+<div class="container mt-3">
+  <a href="/prescriptions" class="btn btn-link">&larr; Back</a>
+  <h4>Day-wise Prescription Count</h4>
+  <form class="row g-2 mb-3">
+    <div class="col-auto">
+      <label class="form-label">From</label>
+      <input type="date" name="from" class="form-control" th:value="${from}" />
+    </div>
+    <div class="col-auto">
+      <label class="form-label">To</label>
+      <input type="date" name="to" class="form-control" th:value="${to}" />
+    </div>
+    <div class="col-auto align-self-end">
+      <button class="btn btn-primary">Filter</button>
+    </div>
+  </form>
+
+  <table class="table">
+    <thead><tr><th>Day</th><th>Count</th></tr></thead>
+    <tbody>
+      <tr th:each="r : ${rows}">
+        <td th:text="${r[0]}"></td>
+        <td th:text="${r[1]}"></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+</body>
+</html>

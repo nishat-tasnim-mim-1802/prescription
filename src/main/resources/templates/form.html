@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>Prescription Form</title>
+    <link href="/css/bootstrap.min.css" rel="stylesheet"/>
+</head>
+<body>
+<div class="container mt-3">
+    <a href="/prescriptions" class="btn btn-link">&larr; Back</a>
+    <h4 th:text="${prescription.id}==null ? 'New Prescription' : 'Edit Prescription'"></h4>
+
+    <form th:action="@{/prescriptions/save}" th:object="${prescription}" method="post" id="prescriptionForm" novalidate>
+        <input type="hidden" th:field="*{id}"/>
+
+        <div class="mb-3">
+            <label class="form-label">Prescription Date</label>
+<!--            <input type="date" th:field="*{prescriptionDate}" class="form-control" required/>-->
+            <input type="date"
+                   name="prescriptionDate"
+                   class="form-control"
+                   th:value="${prescription.prescriptionDate != null ? #temporals.format(prescription.prescriptionDate, 'yyyy-MM-dd') : ''}"
+                   required />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Patient Name</label>
+            <input type="text" th:field="*{patientName}" class="form-control" required/>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Patient Age</label>
+            <input type="number" th:field="*{patientAge}" class="form-control" min="0" max="120" required/>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Gender</label>
+            <select th:field="*{gender}" class="form-select" required>
+                <option value="">Select</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Diagnosis</label>
+            <textarea th:field="*{diagnosis}" class="form-control"></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Medicines</label>
+            <textarea th:field="*{medicines}" class="form-control"></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Next Visit Date</label>
+<!--            <input type="date" th:field="*{nextVisitDate}" class="form-control"/>-->
+            <input type="date"
+                   name="nextVisitDate"
+                   class="form-control"
+                   th:value="${prescription.nextVisitDate != null ? #temporals.format(prescription.nextVisitDate, 'yyyy-MM-dd') : ''}" />
+        </div>
+
+        <button class="btn btn-success" type="submit">Save</button>
+    </form>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const form = document.getElementById('prescriptionForm');
+      if (!form) return;
+
+      form.addEventListener('submit', function(e) {
+        const name = form.querySelector('[name="patientName"]').value.trim();
+        const age = form.querySelector('[name="patientAge"]').value;
+
+        if (!name) {
+          alert('Patient name is required.');
+          e.preventDefault();
+          return;
+        }
+
+        const a = Number(age);
+        if (Number.isNaN(a) || a < 0 || a > 120) {
+          alert('Enter a valid age (0–120).');
+          e.preventDefault();
+          return;
+        }
+      });
+    });
+</script>
+
+<script src="/js/validation.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Prescriptions</title>
+  <link href="/css/bootstrap.min.css" rel="stylesheet"/>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-light bg-light">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="#">CMED Rx</a>
+    <div>
+      <a class="btn btn-sm btn-outline-primary" href="/prescriptions/new">New</a>
+      <a class="btn btn-sm btn-outline-secondary" href="/report">Report</a>
+      <a class="btn btn-sm btn-outline-info" href="/rxnav">RxNav</a>
+      <a class="btn btn-sm btn-outline-danger" href="/logout">Logout</a>
+    </div>
+  </div>
+</nav>
+<div class="container mt-3">
+  <form class="row g-2 mb-3">
+    <div class="col-auto">
+      <label class="form-label">From</label>
+      <input type="date" name="from" class="form-control" th:value="${from}" />
+    </div>
+    <div class="col-auto">
+      <label class="form-label">To</label>
+      <input type="date" name="to" class="form-control" th:value="${to}" />
+    </div>
+    <div class="col-auto align-self-end">
+      <button class="btn btn-primary">Filter</button>
+    </div>
+  </form>
+
+  <table class="table table-striped">
+    <thead><tr><th>Date</th><th>Name</th><th>Age</th><th>Gender</th><th>Actions</th></tr></thead>
+    <tbody>
+      <tr th:each="p : ${prescriptions}">
+        <td th:text="${p.prescriptionDate}"></td>
+        <td th:text="${p.patientName}"></td>
+        <td th:text="${p.patientAge}"></td>
+        <td th:text="${p.gender}"></td>
+        <td>
+          <a th:href="@{'/prescriptions/edit/' + ${p.id}}" class="btn btn-sm btn-outline-secondary">Edit</a>
+          <form th:action="@{'/prescriptions/delete/' + ${p.id}}" method="post" style="display:inline" onsubmit="return confirm('Delete this prescription?')">
+            <button class="btn btn-sm btn-outline-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h5>Consume internal API</h5>
+  <div id="apiArea"></div>
+</div>
+
+<script src="/js/bootstrap.bundle.min.js"></script>
+<script>
+async function loadApi(){
+  const r = await fetch('/api/v1/prescription');
+  const j = await r.json();
+  const area = document.getElementById('apiArea');
+  let html = '<table class="table"><thead><tr><th>Date</th><th>Name</th><th>Age</th></tr></thead><tbody>';
+  j.forEach(p => html += `<tr><td>${p.prescriptionDate||''}</td><td>${p.patientName||''}</td><td>${p.patientAge||''}</td></tr>`);
+  html += '</tbody></table>';
+  area.innerHTML = html;
+}
+document.addEventListener('DOMContentLoaded', loadApi);
+</script>
+</body>
+</html>
